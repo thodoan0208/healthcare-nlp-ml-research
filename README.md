@@ -34,3 +34,36 @@ python -m unittest discover -s tests
 The synthetic dataset is tiny and intentionally simple. Scores do not establish real-world generalization. Recover and verify original data provenance and licensing; audit duplicate samples and leakage; evaluate on independent data; document model limitations and data governance. A cloud deployment and image-data pipeline are future work, not completed features.
 
 Research only. Do not use for clinical decisions. Review legacy notebooks for third-party code rights and personal information before public release.
+
+## MSc Data Science Dissertation
+
+**Research Title:** Chatbot Using Machine Learning and Natural Language Processing in Healthcare Predictions
+
+**University:** University of the West of England (UWE Bristol), UK
+
+**Degree:** MSc Data Science
+
+**Year:** 2022
+
+### Research Report
+
+[View Full MSc Dissertation Report (PDF)](./ThoDoan-Disertation_Report.pdf)
+
+### Research Areas
+
+- Natural Language Processing (NLP)
+- Supervised Machine Learning
+- Support Vector Machine (SVM)
+- Decision Tree, Random Forest and KNN
+- Neural Network Architecture
+- Text Preprocessing and Feature Engineering
+- Model Evaluation and Cross-Validation
+- Conversational AI and Chatbot Development
+
+### Project Evolution
+
+- **2022:** Original MSc dissertation and research prototype.
+- **2026:** Reproducible NLP demonstration, modular Python code and automated testing.
+- **Future development:** Generative AI, RAG, cloud deployment and multimodal data processing.
+
+> Academic research prototype. Not intended for clinical use.
