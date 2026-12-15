@@ -1,0 +1,36 @@
+# Healthcare NLP & Machine Learning — MSc Research Portfolio
+
+An academic research prototype originating from a 2022 MSc Data Science dissertation at the University of the West of England, with a 2026 reproducibility demonstration.
+
+## Original research (2022)
+The dissertation investigated NLP preprocessing, symptom-based classification and conversational interfaces. Original notebooks include Decision Tree and SVM experiments, NLTK bag-of-words utilities and a PyTorch feed-forward network definition. The dissertation also discusses TF-IDF, cosine similarity, KNN and Random Forest. Original training/testing CSVs are not included; historical results have not been independently reproduced. The network definition alone does not establish trained-model performance.
+
+## Reproducibility extension (2026)
+A small synthetic, non-clinical text-intent classification example uses TF-IDF and linear SVM in a scikit-learn Pipeline, with stratified three-fold evaluation and smoke tests. It is not a reproduction of disease prediction results and is not a medical device. It does not provide diagnosis or treatment advice.
+
+```mermaid
+flowchart LR
+ A[Synthetic text and labels] --> B[Stratified folds]
+ B --> C[TF-IDF fitted within each training fold]
+ C --> D[Linear SVM]
+ D --> E[Held-out predictions]
+ E --> F[Classification report]
+```
+
+## Run
+```bash
+python -m pip install -r requirements.txt
+python -m src.demo
+python -m unittest discover -s tests
+```
+
+## Repository structure
+- `src/demo.py`: synthetic intent classification demonstration
+- `tests/`: basic smoke tests
+- `demo_results.txt`: local synthetic evaluation output
+- `legacy/`: original notebook code, with outputs cleared; not verified runnable
+
+## Limitations and future work
+The synthetic dataset is tiny and intentionally simple. Scores do not establish real-world generalization. Recover and verify original data provenance and licensing; audit duplicate samples and leakage; evaluate on independent data; document model limitations and data governance. A cloud deployment and image-data pipeline are future work, not completed features.
+
+Research only. Do not use for clinical decisions. Review legacy notebooks for third-party code rights and personal information before public release.

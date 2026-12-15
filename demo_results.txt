@@ -1,0 +1,10 @@
+                  precision    recall  f1-score   support
+
+    account_help       1.00      1.00      1.00         6
+appointment_info       0.83      0.83      0.83         6
+    service_info       0.83      0.83      0.83         6
+
+        accuracy                           0.89        18
+       macro avg       0.89      0.89      0.89        18
+    weighted avg       0.89      0.89      0.89        18
+
