@@ -2,6 +2,12 @@
 
 An academic research prototype originating from a 2022 MSc Data Science dissertation at the University of the West of England, with a 2026 reproducibility demonstration.
 
+## Project 03 — Healthcare Chat AI (2026)
+
+[Explore the new synthetic administrative FAQ assistant](healthcare_ai/README.md) · [Google Colab practice notebook](https://colab.research.google.com/github/thodoan0208/healthcare-nlp-ml-research/blob/main/healthcare_ai/notebooks/03_Healthcare_Chat_AI_Practice.ipynb) · [Vietnamese learning guide](healthcare_ai/LEARNING_GUIDE_VI.md).
+
+Offline TF-IDF/cosine retrieval, an exact-source response, scope/privacy safeguards and a Streamlit UI source. The tiny development set yielded 25/26 correct source-or-refusal decisions after tuning, not independent clinical validation. Generative LLM integration, deployment and independent evaluation are future work. Never enter personal information or use this project for clinical decisions.
+
 ## Original research (2022)
 The dissertation investigated NLP preprocessing, symptom-based classification and conversational interfaces. Original notebooks include Decision Tree and SVM experiments, NLTK bag-of-words utilities and a PyTorch feed-forward network definition. The dissertation also discusses TF-IDF, cosine similarity, KNN and Random Forest. Original training/testing CSVs are not included; historical results have not been independently reproduced. The network definition alone does not establish trained-model performance.
 
@@ -28,10 +34,11 @@ python -m unittest discover -s tests
 - `src/demo.py`: synthetic intent classification demonstration
 - `tests/`: basic smoke tests
 - `demo_results.txt`: local synthetic evaluation output
-- `legacy/`: original notebook code, with outputs cleared; not verified runnable
+- Original 2022 notebooks (`*.ipynb` in repository root): preserved unchanged; not verified runnable.
+- `healthcare_ai/`: 2026 administrative FAQ assistant, data, tests, evaluation, Streamlit source and notebook.
 
 ## Limitations and future work
-The synthetic dataset is tiny and intentionally simple. Scores do not establish real-world generalization. Recover and verify original data provenance and licensing; audit duplicate samples and leakage; evaluate on independent data; document model limitations and data governance. A cloud deployment and image-data pipeline are future work, not completed features.
+The synthetic dataset is tiny and intentionally simple. Scores do not establish real-world generalization. Recover and verify original data provenance and licensing; audit duplicate samples and leakage; evaluate on independent data; document model limitations and data governance. Cloud deployment, dense embeddings and generative LLM integration are future work, not completed features.
 
 Research only. Do not use for clinical decisions. Review legacy notebooks for third-party code rights and personal information before public release.
 
