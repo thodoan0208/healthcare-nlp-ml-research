@@ -1,9 +1,13 @@
+
 import sys
+import time
 from pathlib import Path
 
 import streamlit as st
 import numpy as np
+import pandas as pd
 import faiss
+
 
 from sentence_transformers import SentenceTransformer
 
@@ -121,7 +125,7 @@ with st.sidebar:
 
     st.header("CareAssist AI")
 
-    st.caption("Version 1.2")
+   st.caption("Version 1.3")
 
     st.divider()
 
@@ -246,6 +250,14 @@ query = st.selectbox(
         else q
     )
 )
+
+# =====================================
+# V1.3 - Analytics Session State
+# =====================================
+
+if "analytics_events" not in st.session_state:
+    st.session_state.analytics_events = []
+
 if st.button("Ask Assistant", type="primary"):
     with st.chat_message("user"):
         st.write(
@@ -256,7 +268,22 @@ if st.button("Ask Assistant", type="primary"):
 
     with st.chat_message("assistant"):
         with st.spinner("Retrieving answer..."):
+            
+            start_time = time.perf_counter()
+
             answer, source, score = answer_question(query)
+
+            latency_ms = (
+                time.perf_counter() - start_time
+            ) * 1000
+
+            st.session_state.analytics_events.append({
+                "Language": language,
+                "Source": source if source else "Refused",
+                "Status": "Answered" if source else "Refused",
+                "Latency_ms": round(latency_ms, 2)
+            })
+
 
             if language == "Tiếng Việt":
                 if source in answer_vi:
@@ -287,6 +314,106 @@ if st.button("Ask Assistant", type="primary"):
                     )
             else:
                 st.warning("Request declined.")
+
+# =====================================
+# V1.3 - Chatbot Analytics Dashboard
+# =====================================
+
+st.divider()
+
+st.header("Chatbot Analytics Dashboard")
+
+st.caption("Performance monitoring for the current session.")
+
+df_analytics = pd.DataFrame(
+    st.session_state.analytics_events
+)
+
+if df_analytics.empty:
+    st.info("Ask a question to generate analytics data.")
+
+else:
+    total_queries = len(df_analytics)
+
+    answered_queries = (
+        df_analytics["Status"] == "Answered"
+    ).sum()
+
+    refused_queries = (
+        df_analytics["Status"] == "Refused"
+    ).sum()
+
+    answer_rate = answered_queries / total_queries * 100
+
+    refusal_rate = refused_queries / total_queries * 100
+
+    avg_latency = df_analytics["Latency_ms"].mean()
+
+    kpi1, kpi2, kpi3, kpi4 = st.columns(4)
+
+    kpi1.metric("Total Queries", total_queries)
+
+    kpi2.metric("Answer Rate", f"{answer_rate:.1f}%")
+
+    kpi3.metric("Refusal Rate", f"{refusal_rate:.1f}%")
+
+    kpi4.metric("Avg. Latency", f"{avg_latency:.0f} ms")
+
+    # FAQ Distribution
+
+    st.subheader("FAQ Distribution")
+
+    faq_counts = df_analytics["Source"].value_counts()
+
+    st.bar_chart(faq_counts)
+
+    # Language Distribution
+
+    st.subheader("Language Distribution")
+
+    language_counts = df_analytics["Language"].value_counts()
+
+    st.bar_chart(language_counts)
+
+    # Response Status
+
+    st.subheader("Response Status")
+
+    status_counts = df_analytics["Status"].value_counts()
+
+    st.bar_chart(status_counts)
+
+    # Response Time Monitoring
+
+    st.subheader("Response Time Monitoring")
+
+    latency_data = df_analytics[["Latency_ms"]].copy()
+
+    latency_data.index = range(1, len(latency_data) + 1)
+
+    st.line_chart(latency_data)
+
+    # Interaction Log
+
+    st.subheader("Interaction Log")
+
+    st.dataframe(
+        df_analytics,
+        use_container_width=True,
+        hide_index=True
+    )
+
+    st.caption(
+        "Session-only analytics. No raw questions "
+        "or patient records are stored."
+    )
+
+    # Reset Analytics
+
+    st.button(
+        "Reset Analytics",
+        on_click=st.session_state.analytics_events.clear
+    )
 
 st.divider()
 
