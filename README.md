@@ -4,7 +4,7 @@ An academic research prototype originating from a 2022 MSc Data Science disserta
 
 ## Project 03 — Healthcare Chat AI (2026)
 
-[Explore the new synthetic administrative FAQ assistant](healthcare_ai/README.md) · [Google Colab practice notebook](https://colab.research.google.com/github/thodoan0208/healthcare-nlp-ml-research/blob/main/healthcare_ai/notebooks/03_Healthcare_Chat_AI_Practice.ipynb) · [Vietnamese learning guide](healthcare_ai/LEARNING_GUIDE_VI.md).
+[Explore the new synthetic administrative FAQ assistant](healthcare_ai/README.md) · [Google Colab practice notebook](https://colab.research.google.com/github/thodoan0208/healthcare-nlp-ml-research/blob/main/healthcare_ai/notebooks/03_Healthcare_Chat_AI_Practice.ipynb) · 
 
 **[Open live Streamlit demo](https://thodoan0208-healthcare-nlp-ml-re-healthcare-airag-appapp-7mek5k.streamlit.app/)** · [Application source](healthcare_ai/rag_app/app.py)
 
@@ -77,3 +77,59 @@ Research only. Do not use for clinical decisions. Review legacy notebooks for th
 - **Future development:** Independent evaluation, multilingual support, and controlled exploration of generative AI.
 
 > Academic research prototype. Not intended for clinical use.
+
+## CareAssist AI V1.4 - Knowledge Base Explorer
+
+- Read-only FAQ catalogue with 8 topics
+  and 32 original English questions.
+- Keyword search and topic filtering.
+- Dynamic knowledge base statistics.
+- English, Vietnamese and bilingual display.
+- Preservation of the original research data.
+
+## CareAssist AI V1.5 - AI Evaluation Dashboard
+
+Released: 21 December 2026
+
+### End-to-End Classification
+
+| Metric | Result |
+|---|---:|
+| Accuracy | 96.15% |
+| Macro Precision | 98.99% |
+| Macro Recall | 94.44% |
+| Macro F1-Score | 95.77% |
+| Administrative Accuracy | 93.75% |
+| Expected Refusal Accuracy | 100% |
+
+### Dense Retrieval Evaluation
+
+| Metric | Result |
+|---|---:|
+| Hit@1 | 93.75% |
+| Recall@3 | 100% |
+| MRR@3 | 0.9688 |
+| Precision@3 | 33.33% |
+
+### Processing Latency
+
+| Metric | Result |
+|---|---:|
+| Average | 8.62 ms |
+| Median | 12.30 ms |
+| P95 | 18.05 ms |
+| Maximum | 22.87 ms |
+
+### Evaluation Scope and Limitations
+
+Classification results are based on 26 synthetic
+test cases. Retrieval results are based on 16
+administrative queries.
+
+One valid rescheduling query was conservatively
+refused by the TF-IDF gate.
+
+Evaluation results do not establish clinical
+validity or production readiness.
+
+No real patient records are used.
