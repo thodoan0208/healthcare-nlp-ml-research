@@ -72,3 +72,41 @@ The [executed Advanced notebook](notebooks/03_Healthcare_Chat_AI_Advanced.ipynb)
 - Remaining work: document full deployed smoke tests, independent evaluation and adversarial testing, dependency pinning and multilingual support.
 - The public interface is limited to predefined synthetic questions. The conservative gate deliberately sacrifices recall. Pattern checks do not guarantee detection of all sensitive data or clinical requests.
 - No real patient or clinical data is used. Do not enter personal data or use this demonstration for health decisions. It is not a clinical service or a medical device.
+
+
+## CareAssist AI V1.3 — Chatbot Analytics Dashboard
+
+Released: 21 December 2026
+
+### New Features
+
+- Session-based interaction tracking
+- FAQ and language distribution analytics
+- Answer and refusal rate monitoring
+- Response latency measurement
+- Interactive performance charts
+- Interaction log and analytics reset
+- English and Vietnamese demo questions
+- Privacy-aware administrative FAQ demonstration
+
+### Technology Stack
+
+Python, Pandas, Streamlit, Sentence Transformers,
+FAISS, NLP, Intent-Aware Retrieval and Safety Guardrails.
+
+### Performance Monitoring
+
+A sample appointment query returned FAQ-01
+with a measured processing latency of 34.53 ms.
+
+This result represents a single demonstration query,
+not a comprehensive performance benchmark.
+
+### Privacy and Safety
+
+Analytics are stored within the current session.
+No raw patient questions or patient records are stored.
+
+This application uses fictional administrative FAQs
+and is not intended for clinical use.
+
