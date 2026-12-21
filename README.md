@@ -6,7 +6,9 @@ An academic research prototype originating from a 2022 MSc Data Science disserta
 
 [Explore the new synthetic administrative FAQ assistant](healthcare_ai/README.md) · [Google Colab practice notebook](https://colab.research.google.com/github/thodoan0208/healthcare-nlp-ml-research/blob/main/healthcare_ai/notebooks/03_Healthcare_Chat_AI_Practice.ipynb) · [Vietnamese learning guide](healthcare_ai/LEARNING_GUIDE_VI.md).
 
-Offline TF-IDF/cosine retrieval, an exact-source response, scope/privacy safeguards and a Streamlit UI source. The tiny development set yielded 25/26 correct source-or-refusal decisions after tuning, not independent clinical validation. Generative LLM integration, deployment and independent evaluation are future work. Never enter personal information or use this project for clinical decisions.
+**[Open live Streamlit demo](https://thodoan0208-healthcare-nlp-ml-re-healthcare-airag-appapp-7mek5k.streamlit.app/)** · [Application source](healthcare_ai/rag_app/app.py)
+
+The 2026 extension uses an existing TF-IDF scope and intent gate, Sentence Transformers embeddings, FAISS vector search and exact-source FAQ responses. The deployed research demo offers predefined synthetic administrative questions only. The rescheduling flow (FAQ-02) was observed working in the deployed UI on 21 December 2026. A separate FLAN-T5 relevance reviewer was explored in Colab; it is not part of the deployed app. See the [development evaluation and limitations](healthcare_ai/README.md). Never enter personal information or use this project for clinical decisions.
 
 ## Original research (2022)
 The dissertation investigated NLP preprocessing, symptom-based classification and conversational interfaces. Original notebooks include Decision Tree and SVM experiments, NLTK bag-of-words utilities and a PyTorch feed-forward network definition. The dissertation also discusses TF-IDF, cosine similarity, KNN and Random Forest. Original training/testing CSVs are not included; historical results have not been independently reproduced. The network definition alone does not establish trained-model performance.
@@ -38,7 +40,7 @@ python -m unittest discover -s tests
 - `healthcare_ai/`: 2026 administrative FAQ assistant, data, tests, evaluation, Streamlit source and notebook.
 
 ## Limitations and future work
-The synthetic dataset is tiny and intentionally simple. Scores do not establish real-world generalization. Recover and verify original data provenance and licensing; audit duplicate samples and leakage; evaluate on independent data; document model limitations and data governance. Cloud deployment, dense embeddings and generative LLM integration are future work, not completed features.
+The synthetic dataset is tiny and intentionally simple. Scores do not establish real-world generalization. Recover and verify original data provenance and licensing; audit duplicate samples and leakage; evaluate on independent data; document model limitations and data governance. Independent evaluation, broader adversarial testing, and deployment monitoring remain future work. The cloud demo has no generative LLM component.
 
 Research only. Do not use for clinical decisions. Review legacy notebooks for third-party code rights and personal information before public release.
 
@@ -71,6 +73,7 @@ Research only. Do not use for clinical decisions. Review legacy notebooks for th
 
 - **2022:** Original MSc dissertation and research prototype.
 - **2026:** Reproducible NLP demonstration, modular Python code and automated testing.
-- **Future development:** Generative AI, RAG, cloud deployment and multimodal data processing.
+- **December 2026:** Dense embeddings, FAISS, intent-aware extractive RAG and a Streamlit Cloud research demonstration.
+- **Future development:** Independent evaluation, multilingual support, and controlled exploration of generative AI.
 
 > Academic research prototype. Not intended for clinical use.
