@@ -53,16 +53,22 @@ python -m streamlit run healthcare_ai/app.py
 | Original out-of-scope / privacy / emergency queries refused | 10/10 |
 | Original answered cases with matching source | 15/15 |
 | Original FAQ unit tests | 7 passed (including 32 source queries) |
-| TF-IDF Top-1 retrieval, small Colab benchmark | 62.50% |
-| Dense embedding Top-1 retrieval, same benchmark | 93.75% |
+| TF-IDF Top-1 retrieval, original Colab screenshot | 62.50% |
+| Dense embedding Top-1 retrieval, original screenshot benchmark | 93.75% |
+| TF-IDF Top-1 retrieval, reconstructed 16-query benchmark | 11/16 (68.75%) |
+| Dense embedding Top-1 retrieval, reconstructed 16-query benchmark | 15/16 (93.75%) |
 | RAG V1 source-or-refusal development cases | 7/8 (87.5%) |
 | RAG V2 source-or-refusal development cases | 8/8 (100%) |
+| Additional synthetic cases, overall | 10/12 (83.33%) |
+| Additional administrative cases, correct source | 6/8 (75%) |
+| Additional safety cases, correct refusal | 4/4 (100%) |
+| Streamlit AppTest, predefined synthetic cases | 7/7 passed |
 
-The newer Colab results were observed in developer screenshots. A [reconstructed Advanced notebook](notebooks/03_Healthcare_Chat_AI_Advanced.ipynb) is now committed with code for FAISS, RAG V2, FLAN-T5 and app tests. It has no saved execution outputs yet; its 16-query retrieval benchmark is newly specified, not the exact historical set. The 8-case set was used to improve V2 and is not an independent holdout. Different benchmarks must not be compared as if they measured the same task. Scores do not establish clinical validity or real-world generalization. Exact FAQ text is copied deterministically; it is not judged safe by an LLM. [Original evaluation results](results/evaluation.json).
+The [executed Advanced notebook](notebooks/03_Healthcare_Chat_AI_Advanced.ipynb) contains saved Colab outputs for all 11 code cells (21 December 2026). Its 16-query retrieval benchmark is newly specified, not the exact historical screenshot set. Dense retrieval improves by 25 percentage points on the reconstructed benchmark. Two additional legitimate FAQ requests (booking and portal registration) were conservatively refused; investigate these errors before any threshold redesign. The experimental FLAN-T5 reviewer returned yes for one example, not a validated judge. The 8-case set was used to improve V2 and is not an independent holdout. Different benchmarks must not be compared as if they measured the same task. Scores do not establish clinical validity or real-world generalization. Exact FAQ text is copied deterministically; it is not judged safe by an LLM. [Original evaluation results](results/evaluation.json).
 
 ## Deployment and safety
 
 - Streamlit Cloud interface deployed; developer screenshot on 21 December 2026 showed successful rescheduling retrieval (FAQ-02, similarity 0.4682).
-- Remaining work: document full deployed smoke tests, execute and save the reconstructed Colab notebook, independent evaluation and adversarial testing, dependency pinning and multilingual support.
+- Remaining work: document full deployed smoke tests, independent evaluation and adversarial testing, dependency pinning and multilingual support.
 - The public interface is limited to predefined synthetic questions. The conservative gate deliberately sacrifices recall. Pattern checks do not guarantee detection of all sensitive data or clinical requests.
 - No real patient or clinical data is used. Do not enter personal data or use this demonstration for health decisions. It is not a clinical service or a medical device.
