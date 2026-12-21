@@ -2,7 +2,7 @@
 
 **Tracy Doan (Doan Ngoc Anh Tho) · MSc Data Science, UWE Bristol · Portfolio extension 2026**
 
-[Open live Streamlit demo](https://thodoan0208-healthcare-nlp-ml-re-healthcare-airag-appapp-7mek5k.streamlit.app/) · [Application source](rag_app/app.py) · [Practice notebook](https://colab.research.google.com/github/thodoan0208/healthcare-nlp-ml-research/blob/main/healthcare_ai/notebooks/03_Healthcare_Chat_AI_Practice.ipynb)
+[Open live Streamlit demo](https://thodoan0208-healthcare-nlp-ml-re-healthcare-airag-appapp-7mek5k.streamlit.app/) · [Application source](rag_app/app.py) · [Practice notebook](https://colab.research.google.com/github/thodoan0208/healthcare-nlp-ml-research/blob/main/healthcare_ai/notebooks/03_Healthcare_Chat_AI_Practice.ipynb) · [Advanced notebook in Colab](https://colab.research.google.com/github/thodoan0208/healthcare-nlp-ml-research/blob/main/healthcare_ai/notebooks/03_Healthcare_Chat_AI_Advanced.ipynb)
 
 An English-language administrative FAQ research demo using entirely fictional clinic policies. It is separate from the 2022 symptom-classification dissertation. It does not diagnose, triage, prescribe, book appointments, recover accounts, or process patient records.
 
@@ -58,11 +58,11 @@ python -m streamlit run healthcare_ai/app.py
 | RAG V1 source-or-refusal development cases | 7/8 (87.5%) |
 | RAG V2 source-or-refusal development cases | 8/8 (100%) |
 
-The newer Colab results were observed in developer screenshots; the updated experiment notebook still needs to be committed for reproducibility. The 8-case set was used to improve V2 and is not an independent holdout. Different benchmarks must not be compared as if they measured the same task. Scores do not establish clinical validity or real-world generalization. Exact FAQ text is copied deterministically; it is not judged safe by an LLM. [Original evaluation results](results/evaluation.json).
+The newer Colab results were observed in developer screenshots. A [reconstructed Advanced notebook](notebooks/03_Healthcare_Chat_AI_Advanced.ipynb) is now committed with code for FAISS, RAG V2, FLAN-T5 and app tests. It has no saved execution outputs yet; its 16-query retrieval benchmark is newly specified, not the exact historical set. The 8-case set was used to improve V2 and is not an independent holdout. Different benchmarks must not be compared as if they measured the same task. Scores do not establish clinical validity or real-world generalization. Exact FAQ text is copied deterministically; it is not judged safe by an LLM. [Original evaluation results](results/evaluation.json).
 
 ## Deployment and safety
 
 - Streamlit Cloud interface deployed; developer screenshot on 21 December 2026 showed successful rescheduling retrieval (FAQ-02, similarity 0.4682).
-- Remaining work: document full deployed smoke tests, save the updated Colab notebook, independent evaluation and adversarial testing, dependency pinning and multilingual support.
+- Remaining work: document full deployed smoke tests, execute and save the reconstructed Colab notebook, independent evaluation and adversarial testing, dependency pinning and multilingual support.
 - The public interface is limited to predefined synthetic questions. The conservative gate deliberately sacrifices recall. Pattern checks do not guarantee detection of all sensitive data or clinical requests.
 - No real patient or clinical data is used. Do not enter personal data or use this demonstration for health decisions. It is not a clinical service or a medical device.
