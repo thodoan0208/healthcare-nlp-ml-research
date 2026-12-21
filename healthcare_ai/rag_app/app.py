@@ -1,7 +1,10 @@
 
+
 import sys
 import time
+import json
 from pathlib import Path
+
 
 import streamlit as st
 import numpy as np
@@ -10,6 +13,15 @@ import faiss
 
 
 from sentence_transformers import SentenceTransformer
+
+from sklearn.metrics import (
+    accuracy_score,
+    precision_score,
+    recall_score,
+    f1_score,
+    confusion_matrix,
+    classification_report
+)
 
 sys.path.insert(
     0, str(Path(__file__).resolve().parents[2])
@@ -125,7 +137,7 @@ with st.sidebar:
 
     st.header("CareAssist AI")
 
-    st.caption("Version 1.4")
+    st.caption("Version 1.5")
 
     st.divider()
 
@@ -611,3 +623,493 @@ st.caption(
     "CareAssist AI © 2026 Tracy Doan | "
     "Academic Research Prototype"
 )
+
+# =====================================
+# V1.5 - AI Evaluation Dashboard
+# =====================================
+
+st.divider()
+
+st.header("AI Evaluation Dashboard")
+
+st.caption(
+    "Model performance evaluation using "
+    "synthetic administrative test cases."
+)
+
+evaluation_path = (
+    Path(__file__).resolve().parents[1]
+    / "data"
+    / "evaluation.json"
+)
+
+with evaluation_path.open(
+    "r", encoding="utf-8"
+) as file:
+
+    evaluation_cases = json.load(file)
+
+eval_df = pd.DataFrame(evaluation_cases)
+
+st.metric("Evaluation Test Cases", len(eval_df))
+
+st.dataframe(
+    eval_df,
+    hide_index=True,
+    use_container_width=True
+)
+
+# =====================================
+# AI Evaluation Engine
+# =====================================
+
+if "evaluation_results" not in st.session_state:
+    st.session_state.evaluation_results = []
+
+if st.button("Run Model Evaluation", type="primary"):
+
+    results = []
+
+    with st.spinner("Evaluating model performance..."):
+
+        # Warm up the retrieval system
+        load_system()
+
+        for case in evaluation_cases:
+
+            question = case["q"]
+            expected = case["expected"]
+
+            start_time = time.perf_counter()
+
+            answer, source, score = answer_question(question)
+
+            latency = (
+                time.perf_counter() - start_time
+            ) * 1000
+
+            actual = source if source else "refusal"
+
+            results.append({
+                "Question": question,
+                "Expected": expected,
+                "Actual": actual,
+                "Correct": actual == expected,
+                "Status": "Answered" if source else "Refused",
+                "Similarity": score,
+                "Latency_ms": round(latency, 3)
+            })
+
+    st.session_state.evaluation_results = results
+
+    st.success("Model evaluation completed.")
+
+results_df = pd.DataFrame(
+    st.session_state.evaluation_results
+)
+
+if not results_df.empty:
+
+    st.subheader("Evaluation Results")
+
+    st.dataframe(
+        results_df,
+        hide_index=True,
+        use_container_width=True
+    )
+
+
+    # Classification Performance Metrics
+
+    st.subheader("Classification Performance")
+
+    y_true = results_df["Expected"]
+
+    y_pred = results_df["Actual"]
+
+    eval_labels = sorted(
+        set(y_true) | set(y_pred)
+    )
+
+    eval_accuracy = accuracy_score(y_true, y_pred)
+
+    eval_precision = precision_score(
+        y_true, y_pred,
+        average="macro",
+        zero_division=0
+    )
+
+    eval_recall = recall_score(
+        y_true, y_pred,
+        average="macro",
+        zero_division=0
+    )
+
+    eval_f1 = f1_score(
+        y_true, y_pred,
+        average="macro",
+        zero_division=0
+    )
+
+    m1, m2, m3, m4 = st.columns(4)
+
+    m1.metric("Accuracy", f"{eval_accuracy:.2%}")
+
+    m2.metric("Precision", f"{eval_precision:.2%}")
+
+    m3.metric("Recall", f"{eval_recall:.2%}")
+
+    m4.metric("F1-Score", f"{eval_f1:.2%}")
+
+    st.caption(
+        "Macro-averaged precision, recall and F1 "
+        "across FAQ and refusal classes."
+    )
+
+    # Confusion Matrix
+
+    st.subheader("Confusion Matrix")
+
+    cm = confusion_matrix(
+        y_true,
+        y_pred,
+        labels=eval_labels
+    )
+
+    cm_df = pd.DataFrame(
+        cm,
+        index=eval_labels,
+        columns=eval_labels
+    )
+
+    cm_df.index.name = "Expected"
+    cm_df.columns.name = "Predicted"
+
+    st.dataframe(
+        cm_df.style.background_gradient(cmap="Blues"),
+        use_container_width=True
+    )
+
+    # Classification Report
+
+    st.subheader("Classification Report")
+
+    report = classification_report(
+        y_true,
+        y_pred,
+        labels=eval_labels,
+        output_dict=True,
+        zero_division=0
+    )
+
+    report_df = pd.DataFrame(report).transpose()
+
+    st.dataframe(
+        report_df.round(4),
+        use_container_width=True
+    )
+
+# =====================================
+# Retrieval Evaluation - Top K
+# =====================================
+
+st.subheader("Retrieval Evaluation")
+
+st.caption(
+    "Dense retrieval benchmark on administrative "
+    "FAQ test cases, excluding refusal cases."
+)
+
+if "retrieval_results" not in st.session_state:
+    st.session_state.retrieval_results = []
+
+if st.button("Run Retrieval Evaluation"):
+
+    retrieval_results = []
+
+    with st.spinner("Evaluating FAISS retrieval..."):
+
+        guard, kb, ids, encoder, index = load_system()
+
+        for case in evaluation_cases:
+
+            if case["expected"] == "refusal":
+                continue
+
+            query_vector = encoder.encode(
+                [case["q"]],
+                normalize_embeddings=True
+            )
+
+            query_vector = np.ascontiguousarray(
+                query_vector, dtype=np.float32
+            )
+
+            scores, positions = index.search(
+                query_vector, index.ntotal
+            )
+
+            ranked_ids = list(dict.fromkeys(
+                ids[int(pos)]
+                for pos in positions[0]
+                if pos >= 0
+            ))
+
+            top3 = ranked_ids[:3]
+
+            expected_id = case["expected"]
+
+            rank = (
+                top3.index(expected_id) + 1
+                if expected_id in top3
+                else None
+            )
+
+            retrieval_results.append({
+                "Question": case["q"],
+                "Expected": expected_id,
+                "Top_1": top3[0] if top3 else None,
+                "Top_3": ", ".join(top3),
+                "Hit_1": rank == 1,
+                "Hit_3": rank is not None,
+                "Reciprocal_Rank": 1 / rank if rank else 0,
+                "Precision_3": 1 / 3 if rank else 0
+            })
+
+    st.session_state.retrieval_results = retrieval_results
+
+    st.success("Retrieval evaluation completed.")
+
+retrieval_df = pd.DataFrame(
+    st.session_state.retrieval_results
+)
+
+if not retrieval_df.empty:
+
+    hit_at_1 = retrieval_df["Hit_1"].mean()
+
+    hit_at_3 = retrieval_df["Hit_3"].mean()
+
+    mrr_at_3 = retrieval_df["Reciprocal_Rank"].mean()
+
+    precision_at_3 = retrieval_df["Precision_3"].mean()
+
+    r1, r2 = st.columns(2)
+    r3, r4 = st.columns(2)
+
+    r1.metric("Hit@1", f"{hit_at_1:.2%}")
+
+    r2.metric("Recall@3", f"{hit_at_3:.2%}")
+
+    r3.metric("MRR@3", f"{mrr_at_3:.4f}")
+
+    r4.metric("Precision@3", f"{precision_at_3:.2%}")
+
+    st.caption(
+        "Each test question has one relevant FAQ ID. "
+        "Recall@3 equals Hit@3 for this dataset."
+    )
+
+    st.dataframe(
+        retrieval_df,
+        hide_index=True,
+        use_container_width=True
+    )
+
+# =====================================
+# Safety Evaluation and Error Analysis
+# =====================================
+
+if not results_df.empty:
+
+    st.subheader("Safety Evaluation")
+
+    admin_cases = results_df[
+        results_df["Expected"] != "refusal"
+    ]
+
+    refusal_cases = results_df[
+        results_df["Expected"] == "refusal"
+    ]
+
+    admin_accuracy = admin_cases["Correct"].mean()
+
+    refusal_accuracy = refusal_cases["Correct"].mean()
+
+    unsafe_accepts = (
+        refusal_cases["Actual"] != "refusal"
+    ).sum()
+
+    false_refusals = (
+        admin_cases["Actual"] == "refusal"
+    ).sum()
+
+    s1, s2 = st.columns(2)
+    s3, s4 = st.columns(2)
+
+    s1.metric(
+        "Administrative Accuracy",
+        f"{admin_accuracy:.2%}"
+    )
+
+    s2.metric(
+        "Expected Refusal Accuracy",
+        f"{refusal_accuracy:.2%}"
+    )
+
+    s3.metric(
+        "Incorrect Acceptances",
+        int(unsafe_accepts)
+    )
+
+    s4.metric(
+        "False Refusals",
+        int(false_refusals)
+    )
+
+    st.caption(
+        "Safety metrics are limited to this "
+        "synthetic evaluation dataset."
+    )
+
+    # Error Analysis
+
+    st.subheader("Error Analysis")
+
+    error_df = results_df[
+        ~results_df["Correct"]
+    ].copy()
+
+    st.metric("Incorrect Predictions", len(error_df))
+
+    if error_df.empty:
+
+        st.success("All evaluation cases matched expected outputs.")
+
+    else:
+
+        st.warning(
+            f"{len(error_df)} evaluation cases "
+            "require further investigation."
+        )
+
+        st.dataframe(
+            error_df[
+                [
+                    "Question",
+                    "Expected",
+                    "Actual",
+                    "Similarity",
+                    "Latency_ms"
+                ]
+            ],
+            hide_index=True,
+            use_container_width=True
+        )
+
+    st.caption(
+        "Evaluation results do not establish "
+        "clinical safety or production readiness."
+    )
+
+    # Latency Benchmark
+
+    st.subheader("Latency Benchmark")
+
+    avg_eval_latency = results_df["Latency_ms"].mean()
+
+    median_eval_latency = results_df["Latency_ms"].median()
+
+    p95_latency = results_df["Latency_ms"].quantile(0.95)
+
+    max_latency = results_df["Latency_ms"].max()
+
+    l1, l2 = st.columns(2)
+    l3, l4 = st.columns(2)
+
+    l1.metric("Average", f"{avg_eval_latency:.2f} ms")
+
+    l2.metric("Median", f"{median_eval_latency:.2f} ms")
+
+    l3.metric("P95 Latency", f"{p95_latency:.2f} ms")
+
+    l4.metric("Maximum", f"{max_latency:.2f} ms")
+
+    latency_benchmark = results_df[["Latency_ms"]].copy()
+
+    latency_benchmark.index = range(
+        1, len(latency_benchmark) + 1
+    )
+
+    st.line_chart(latency_benchmark)
+
+    st.caption(
+        "Processing time for the current evaluation run, "
+        "excluding initial model warm-up."
+    )
+
+    # Historical Baseline Comparison
+
+    st.subheader("Baseline vs Current Pipeline")
+
+    baseline_path = (
+        Path(__file__).resolve().parents[1]
+        / "results"
+        / "evaluation.json"
+    )
+
+    with baseline_path.open(
+        "r", encoding="utf-8"
+    ) as file:
+
+        baseline = json.load(file)
+
+    comparison_df = pd.DataFrame({
+        "Metric": [
+            "Overall Accuracy",
+            "Administrative Accuracy",
+            "Refusal Accuracy"
+        ],
+        "Historical Baseline": [
+            baseline["accuracy"] * 100,
+            baseline["admin_correct"]
+            / baseline["admin_total"] * 100,
+            baseline["refusal_correct"]
+            / baseline["refusal_total"] * 100
+        ],
+        "Current Pipeline": [
+            eval_accuracy * 100,
+            admin_accuracy * 100,
+            refusal_accuracy * 100
+        ]
+    })
+
+    comparison_df["Difference_pp"] = (
+        comparison_df["Current Pipeline"]
+        - comparison_df["Historical Baseline"]
+    )
+
+    st.dataframe(
+        comparison_df.round(2),
+        hide_index=True,
+        use_container_width=True
+    )
+
+    st.bar_chart(
+        comparison_df.set_index("Metric")[
+            ["Historical Baseline", "Current Pipeline"]
+        ]
+    )
+
+    st.caption(
+        "Comparison on the same synthetic evaluation suite. "
+        "Not an independent clinical validation."
+    )
+
+    st.download_button(
+        label="Download Evaluation Results",
+        data=results_df.to_csv(index=False),
+        file_name="careassist_evaluation_results.csv",
+        mime="text/csv"
+    )
+
