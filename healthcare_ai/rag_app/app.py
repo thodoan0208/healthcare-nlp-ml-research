@@ -102,39 +102,83 @@ def answer_question(query):
         score
     )
 
+# User Interface - V1.1
 
-# User Interface
-
-st.title("🏥 Healthcare Chat AI")
+st.title("🏥 CareAssist AI")
 
 st.caption(
-    "MSc Data Science Research | UWE Bristol"
+    "Healthcare Administrative Assistant | "
+    "Tracy Doan · UWE Bristol"
 )
 
 st.info(
-    "Synthetic administrative FAQ demonstration. "
+    "Research demonstration using fictional "
+    "clinic administrative information. "
     "Not intended for clinical use."
 )
 
 with st.sidebar:
 
-    st.header("Project Information")
+    st.header("CareAssist AI")
+
+    st.caption("Version 1.1")
+
+    st.divider()
+
+    st.subheader("Project Information")
 
     st.write("Developer: Tracy Doan")
-    st.write("Research: UWE Bristol, 2022")
-    st.write("AI Extension: 2026")
+    st.write("MSc Data Science — UWE Bristol")
+    st.write("Research Extension: 2026")
 
-    st.subheader("Technology")
-    st.write("Sentence Transformers")
-    st.write("FAISS Vector Search")
-    st.write("Intent-Aware RAG")
-    st.write("Safety Guardrails")
+    st.divider()
+
+    st.subheader("Technology Stack")
+
+    st.markdown("""
+    - Python
+    - Sentence Transformers
+    - FAISS Vector Search
+    - Intent-Aware RAG
+    - Streamlit
+    - Safety Guardrails
+    """)
+
+    st.divider()
 
     st.markdown(
-        "[GitHub Portfolio]"
-        "(https://github.com/thodoan0208)"
+        "[Portfolio Website]"
+        "(https://thodoan0208.github.io/)"
     )
 
+    st.markdown(
+        "[GitHub Repository]"
+        "(https://github.com/thodoan0208/"
+        "healthcare-nlp-ml-research)"
+    )
+
+
+# Application overview
+
+col1, col2, col3 = st.columns(3)
+
+col1.metric("FAQ Topics", "8")
+col2.metric("Knowledge Questions", "32")
+col3.metric("Application Tests", "7/7")
+
+st.caption(
+    "Results from previous synthetic "
+    "development tests."
+)
+
+st.divider()
+
+st.subheader("How can we help you today?")
+
+st.write(
+    "Choose a sample administrative question "
+    "to explore the assistant."
+)
 
 query = st.selectbox(
     "Select a demo question",
@@ -163,9 +207,32 @@ if st.button("Ask Assistant", type="primary"):
             st.write(answer)
 
             if source:
+
                 st.success(f"Source: {source}")
+
                 st.caption(
                     f"Semantic similarity: {score:.4f}"
                 )
+
+                with st.expander("About this response"):
+
+                    st.write(
+                        "Retrieved from the synthetic "
+                        "FAQ Knowledge Base."
+                    )
+
+                    st.write(
+                        "Retrieval method: "
+                        "Intent-Aware FAISS Search"
+                    )
+
             else:
+
                 st.warning("Request declined.")
+
+st.divider()
+
+st.caption(
+    "CareAssist AI © 2026 Tracy Doan | "
+    "Academic Research Prototype"
+)
