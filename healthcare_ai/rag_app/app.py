@@ -125,7 +125,7 @@ with st.sidebar:
 
     st.header("CareAssist AI")
 
-   st.caption("Version 1.3")
+    st.caption("Version 1.3")
 
     st.divider()
 
