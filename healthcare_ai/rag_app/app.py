@@ -14,7 +14,7 @@ sys.path.insert(
 from healthcare_ai.assistant import Assistant, REFUSAL
 
 st.set_page_config(
-    page_title="Healthcare Chat AI",
+    page_title="CareAssist AI",
     page_icon="🏥",
     layout="centered"
 )
@@ -121,7 +121,7 @@ with st.sidebar:
 
     st.header("CareAssist AI")
 
-    st.caption("Version 1.1")
+    st.caption("Version 1.2")
 
     st.divider()
 
@@ -247,61 +247,45 @@ query = st.selectbox(
     )
 )
 if st.button("Ask Assistant", type="primary"):
-
     with st.chat_message("user"):
         st.write(
             question_vi[query]
             if language == "Tiếng Việt"
             else query
-)
+        )
 
     with st.chat_message("assistant"):
-
         with st.spinner("Retrieving answer..."):
-
             answer, source, score = answer_question(query)
 
             if language == "Tiếng Việt":
-
-    if source in answer_vi:
-        st.write(answer_vi[source])
-
-    elif answer == REFUSAL:
-        st.write(
-            "Ứng dụng chỉ hỗ trợ giải đáp câu hỏi "
-            "hành chính của phòng khám giả lập. "
-            "Với câu hỏi y khoa, vui lòng liên hệ "
-            "chuyên gia y tế có chuyên môn."
-        )
-
-    else:
-        st.write(answer)
-
-else:
-    st.write(answer)
+                if source in answer_vi:
+                    st.write(answer_vi[source])
+                elif answer == REFUSAL:
+                    st.write(
+                        "Ứng dụng chỉ hỗ trợ giải đáp câu hỏi "
+                        "hành chính của phòng khám giả lập. "
+                        "Với câu hỏi y khoa, vui lòng liên hệ "
+                        "chuyên gia y tế có chuyên môn."
+                    )
+                else:
+                    st.write(answer)
+            else:
+                st.write(answer)
 
             if source:
-
                 st.success(f"Source: {source}")
-
-                st.caption(
-                    f"Semantic similarity: {score:.4f}"
-                )
-
+                st.caption(f"Semantic similarity: {score:.4f}")
                 with st.expander("About this response"):
-
                     st.write(
                         "Retrieved from the synthetic "
                         "FAQ Knowledge Base."
                     )
-
                     st.write(
                         "Retrieval method: "
                         "Intent-Aware FAISS Search"
                     )
-
             else:
-
                 st.warning("Request declined.")
 
 st.divider()
