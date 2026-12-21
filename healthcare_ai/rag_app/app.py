@@ -125,7 +125,7 @@ with st.sidebar:
 
     st.header("CareAssist AI")
 
-    st.caption("Version 1.3")
+    st.caption("Version 1.4")
 
     st.divider()
 
@@ -414,6 +414,196 @@ else:
         "Reset Analytics",
         on_click=st.session_state.analytics_events.clear
     )
+
+# =====================================
+# V1.4 - Knowledge Base Explorer
+# =====================================
+
+st.divider()
+
+st.header("Knowledge Base Explorer")
+
+st.caption(
+    "Read-only catalogue of fictional "
+    "clinic administrative FAQs."
+)
+
+kb_items = Assistant().faq
+
+kb_df = pd.DataFrame([
+    {
+        "FAQ_ID": item["id"],
+        "Topic": item["topic"],
+        "Questions": len(item["questions"]),
+        "Answer": item["answer"]
+    }
+    for item in kb_items
+])
+
+# Knowledge Base Statistics
+
+total_topics = kb_df["Topic"].nunique()
+
+total_questions = kb_df["Questions"].sum()
+
+avg_questions = kb_df["Questions"].mean()
+
+kb1, kb2, kb3 = st.columns(3)
+
+kb1.metric("FAQ Topics", total_topics)
+
+kb2.metric("Knowledge Questions", int(total_questions))
+
+kb3.metric("Questions per Topic", f"{avg_questions:.1f}")
+
+
+# FAQ Search and Filtering
+
+st.subheader("Search Knowledge Base")
+
+# Knowledge Base Visualization
+
+with st.expander("Knowledge Base Statistics"):
+
+    st.subheader("Question Distribution by Topic")
+
+    kb_chart = kb_df.set_index("Topic")[["Questions"]]
+
+    st.bar_chart(kb_chart)
+
+    st.caption(
+        "Distribution of English question variants "
+        "across the original FAQ knowledge base."
+    )
+
+search_keyword = st.text_input(
+    "Search FAQ",
+    placeholder="Search by FAQ ID, topic or answer..."
+)
+
+topic_options = ["All Topics"] + sorted(
+    kb_df["Topic"].unique().tolist()
+)
+
+selected_topic = st.selectbox(
+    "Filter by Topic",
+    topic_options
+)
+
+filtered_kb = kb_df.copy()
+
+if selected_topic != "All Topics":
+    filtered_kb = filtered_kb[
+        filtered_kb["Topic"] == selected_topic
+    ]
+
+if search_keyword.strip():
+    keyword = search_keyword.strip()
+
+    search_mask = (
+        filtered_kb["FAQ_ID"].str.contains(
+            keyword, case=False, regex=False, na=False
+        )
+        |
+        filtered_kb["Topic"].str.contains(
+            keyword, case=False, regex=False, na=False
+        )
+        |
+        filtered_kb["Answer"].str.contains(
+            keyword, case=False, regex=False, na=False
+        )
+    )
+
+    filtered_kb = filtered_kb[search_mask]
+
+st.caption(f"Showing {len(filtered_kb)} of {len(kb_df)} FAQ topics")
+
+st.dataframe(
+    filtered_kb[["FAQ_ID", "Topic", "Questions"]],
+    hide_index=True,
+    use_container_width=True
+)
+
+# =====================================
+# Bilingual FAQ Details
+# =====================================
+
+st.subheader("FAQ Details")
+
+kb_language = st.radio(
+    "Display Language",
+    ["English", "Tiếng Việt", "Bilingual"],
+    horizontal=True,
+    key="kb_language"
+)
+
+kb_questions_vi = {
+    "FAQ-01": "Tôi muốn đặt lịch hẹn.",
+    "FAQ-02": "Tôi muốn thay đổi lịch hẹn.",
+    "FAQ-03": "Tôi muốn hủy lịch hẹn.",
+    "FAQ-04": "Tôi đăng ký tài khoản như thế nào?",
+    "FAQ-05": "Làm thế nào để đặt lại mật khẩu?",
+    "FAQ-06": "Giờ tiếp nhận của phòng khám là khi nào?",
+    "FAQ-07": "Tôi xem thông tin thanh toán ở đâu?",
+    "FAQ-08": "Tôi yêu cầu bản sao hồ sơ như thế nào?"
+}
+
+kb_answers_vi = {
+    **answer_vi,
+
+    "FAQ-04":
+        "Trong phòng khám giả lập, chọn Tạo tài khoản "
+        "mẫu trên màn hình đăng ký. Không nhập thông tin "
+        "cá nhân thật vào ứng dụng.",
+
+    "FAQ-06":
+        "Phòng khám giả lập có giờ tiếp nhận từ thứ Hai "
+        "đến thứ Sáu, 09:00–17:00. Đây chỉ là dữ liệu "
+        "minh họa, không phải giờ làm việc thực tế.",
+
+    "FAQ-08":
+        "Trong phòng khám giả lập, chọn mục Yêu cầu "
+        "hồ sơ trên cổng thông tin mẫu. Không tải lên "
+        "hồ sơ thật hoặc giấy tờ tùy thân."
+}
+
+visible_ids = set(filtered_kb["FAQ_ID"])
+
+if filtered_kb.empty:
+    st.info("No matching FAQ topics found.")
+
+for item in kb_items:
+
+    faq_id = item["id"]
+
+    if faq_id not in visible_ids:
+        continue
+
+    with st.expander(f"{faq_id} — {item['topic']}"):
+
+        if kb_language in ["English", "Bilingual"]:
+
+            st.markdown("**English Questions**")
+
+            for question in item["questions"]:
+                st.write("- " + question)
+
+            st.markdown("**English Answer**")
+
+            st.write(item["answer"])
+
+        if kb_language in ["Tiếng Việt", "Bilingual"]:
+
+            st.markdown("**Câu hỏi mẫu tiếng Việt**")
+
+            st.write(kb_questions_vi[faq_id])
+
+            st.markdown("**Câu trả lời tiếng Việt**")
+
+            st.write(kb_answers_vi[faq_id])
+
+        st.caption(f"Source: {faq_id}")
+
 
 st.divider()
 
